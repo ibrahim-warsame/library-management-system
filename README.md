@@ -1,6 +1,129 @@
-# Library Management System
+# The Reading Room - Library Management System
 
-A NestJS + Prisma + PostgreSQL API for a library's book catalog.
+A full-stack library system: patrons browse the catalog, keep a reading list, request to borrow books and book study spaces; librarians approve loans, record returns (with automatic late fines) and see every booking. It is the Week 6 capstone of the PLP Academy Full Stack Software Engineering course.
+
+**SDG alignment:** SDG 4 - Quality Education. Free access to books and quiet study space is a basic input to learning; this system makes a community library easier to run and easier to use.
+
+## Live app
+
+| | URL |
+|---|---|
+| Web app (React) | https://library-management-client-nine-tawny.vercel.app |
+| API (NestJS) | https://library-management-api-seven.vercel.app |
+| Source | https://github.com/ibrahim-warsame/library-management-system |
+
+Try it without registering: sign in as the demo librarian `librarian@library.test` / `Librarian123!` (seeded by [`api/prisma/seed.ts`](api/prisma/seed.ts); a test account with no real data) to see the admin dashboard, or register a new account to use it as a patron. The API root has no page; try [`/books`](https://library-management-api-seven.vercel.app/books) or [`/spaces`](https://library-management-api-seven.vercel.app/spaces).
+
+## Screenshots
+
+| Catalog | Book detail and borrow request |
+|---|---|
+| ![Catalog](docs/screenshots/01-catalog.png) | ![Book detail with borrow request](docs/screenshots/02-book-detail.png) |
+| **Reading list** | **Book a space** |
+| ![Reading list](docs/screenshots/05-reading-list.png) | ![Space booking](docs/screenshots/06-space-booking.png) |
+| **Librarian admin dashboard** | **Mobile** |
+| ![Admin dashboard](docs/screenshots/07-librarian-admin.png) | ![Mobile catalog](docs/screenshots/08-mobile-catalog.png) |
+| **Log in** | **Register** |
+| ![Log in](docs/screenshots/03-login.png) | ![Register](docs/screenshots/04-register.png) |
+
+## Features
+
+**Patrons**
+- Browse the catalog with debounced search, genre filter and sorting; loading, error and empty states.
+- Book detail page with availability.
+- Reading list kept in the browser and merged into the account on login.
+- **Request to borrow** a book (requires login).
+- **Book a study space** by date and time; double-booking the same space is rejected.
+
+**Librarians** (role-protected)
+- Admin dashboard listing every borrow request and booking.
+- Approve or reject a borrow request. Approval sets a 14-day due date and takes a copy out of stock; marking it returned puts the copy back and **calculates the late fine automatically** (each started late day is charged).
+- Manage books and genres through the API.
+
+**Security and quality**
+- Passwords hashed with bcrypt; JWT authentication; role guard (`@Roles('LIBRARIAN')`); login rate limited to 5 per minute.
+- Input validation on every DTO (`class-validator`, unknown fields stripped).
+- API responses never include password hashes.
+
+**Advanced feature:** automated fine calculation tied to a stock-aware borrow lifecycle (`PENDING -> APPROVED -> RETURNED`), covered by unit tests ([`fine-calculator.ts`](api/src/borrow-requests/fine-calculator.ts), [`borrow-requests.service.ts`](api/src/borrow-requests/borrow-requests.service.ts)).
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite, React Router 7, axios, Context + `useReducer` |
+| Backend | NestJS 12 (ESM), Passport JWT, class-validator, @nestjs/throttler |
+| Database | PostgreSQL (Neon) with Prisma 6 migrations |
+| Tests | Vitest, supertest |
+| Hosting | Vercel (two projects: `api/` as a serverless function, `client/` as a static site) |
+
+## Project structure
+
+```
+api/        NestJS API (src/, prisma/, test/, vercel.json, scripts/bundle.mjs)
+client/     React app (src/pages, src/components, src/context)
+docs/       Screenshots and course notes
+```
+
+## API overview
+
+| Method and path | Access | Purpose |
+|---|---|---|
+| `POST /auth/register`, `POST /auth/login` | public | Create a patron account; get a JWT |
+| `GET /users/profile` | logged in | Current user |
+| `GET /books`, `GET /books/:id` | public | Catalog with `search`, `genreId`, `page`, `limit` |
+| `POST/PATCH/DELETE /books`, `/genres` | librarian | Manage the catalog |
+| `GET /genres`, `GET /spaces` | public | Genres and bookable spaces |
+| `POST /borrow-requests` | logged in | Ask to borrow a book |
+| `GET /borrow-requests`, `PATCH /borrow-requests/:id` | librarian | Review, approve, mark returned |
+| `POST /bookings` | logged in | Book a space (409 if the slot is taken) |
+| `GET /bookings` | librarian | All bookings |
+
+## Run it locally
+
+Requirements: Node 22+ and a PostgreSQL database (a free [Neon](https://neon.com) project works).
+
+```bash
+git clone https://github.com/ibrahim-warsame/library-management-system.git
+cd library-management-system
+
+# API
+cd api
+cp .env.example .env          # set DATABASE_URL and JWT_SECRET
+npm install
+npx prisma migrate deploy     # create tables
+npx prisma db seed            # genres, books, spaces, demo librarian
+npm run start:dev             # http://localhost:3000
+
+# Client (new terminal)
+cd client
+npm install
+npm run dev                   # http://localhost:5173  (reads VITE_API_URL from client/.env)
+```
+
+## Tests
+
+```bash
+cd api
+npm test            # unit tests: fine calculator, borrow requests, bookings, books
+npm run test:e2e    # HTTP flow: register, login, roles, borrowing, booking conflicts
+```
+
+The e2e test runs the real Nest app over HTTP with Prisma replaced by mock functions, so it needs no database. The deployed system was additionally exercised by hand against the live database (register, login, borrow, approve, return, double booking, role checks).
+
+## Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the exact steps and the problems we hit and solved. Contributions are in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+
+## Known limitations
+
+- Demo data and accounts are public test data; the database is a free tier and may pause when idle.
+- Reading list is stored in the browser, not the database.
+- The navigation bar does not hide links by role; protected pages and API routes enforce access instead.
+
+---
+
+# Weekly deliverables (course history)
 
 ## Week 5 Deliverables: Backend Transactions - Borrow Tracking, Space Booking & Admin Routes
 
