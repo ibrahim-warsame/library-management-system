@@ -64,6 +64,17 @@ async function main() {
     });
   }
 
+  // Bookable spaces for the booking feature (upsert by unique name keeps re-runs safe).
+  const spaces = [
+    { name: 'Reading Room', capacity: 20 },
+    { name: 'Quiet Study', capacity: 6 },
+    { name: 'Group Room', capacity: 10 },
+    { name: 'Computer Area', capacity: 12 },
+  ];
+  for (const space of spaces) {
+    await prisma.space.upsert({ where: { name: space.name }, update: {}, create: space });
+  }
+
   // One librarian account so book/genre management routes can be used.
   const librarianEmail = process.env.LIBRARIAN_EMAIL ?? 'librarian@library.test';
   const librarianPassword = process.env.LIBRARIAN_PASSWORD ?? 'Librarian123!';

@@ -2,6 +2,18 @@
 
 A NestJS + Prisma + PostgreSQL API for a library's book catalog.
 
+## Week 5 Deliverables: Backend Transactions - Borrow Tracking, Space Booking & Admin Routes
+
+| File | What it contains |
+|---|---|
+| [`api/prisma/schema.prisma`](api/prisma/schema.prisma) | `BorrowStatus` and `BookingStatus` enums plus `BorrowRequest`, `Space` and `Booking` models; migration in [`api/prisma/migrations/20261204120000_add_borrow_requests_spaces_bookings`](api/prisma/migrations/20261204120000_add_borrow_requests_spaces_bookings/migration.sql) |
+| [`api/src/borrow-requests/`](api/src/borrow-requests) (`controller`, `service`, `module`, `dto/create-borrow-request.dto.ts`) | `POST /borrow-requests` creates a request for the logged-in user; `GET /borrow-requests` (librarian) lists them; `PATCH /borrow-requests/:id` (librarian-only) updates status and computes `fineAmount` when a book is returned late |
+| [`api/src/bookings/`](api/src/bookings) (`controller`, `service`, `module`, `dto/create-booking.dto.ts`) | `POST /bookings` runs a Prisma `findFirst` overlap check and throws `ConflictException` if the space is already booked; `GET /bookings` (librarian) lists all bookings |
+| [`api/src/borrow-requests/fine-calculator.ts`](api/src/borrow-requests/fine-calculator.ts) | Pure, typed `calculateFine(dueDate, returnDate, ratePerDay)` (each started late day is charged) |
+| [`api/src/borrow-requests/fine-calculator.spec.ts`](api/src/borrow-requests/fine-calculator.spec.ts) | Passing tests for an on-time and a late return (`npm test` in `api/`) |
+
+Admin routes are protected with `JwtAuthGuard` + `RolesGuard` + `@Roles('LIBRARIAN')`. Booking and borrow responses only expose `id`, `email` and `role` for users (never the password hash). `prisma/seed.ts` also seeds four bookable spaces.
+
 ## Week 4 Deliverables: State Management - Reading List, Auth Flow & Space Booking Form
 
 | File | What it contains |
