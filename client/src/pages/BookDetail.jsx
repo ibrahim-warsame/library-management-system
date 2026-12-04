@@ -9,6 +9,29 @@ function BookDetail() {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [borrowMessage, setBorrowMessage] = useState('');
+  const [borrowFailed, setBorrowFailed] = useState(false);
+
+  async function requestBorrow() {
+    const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+    setBorrowFailed(false);
+    if (!token) {
+      setBorrowFailed(true);
+      setBorrowMessage('Please log in to request this book.');
+      return;
+    }
+    try {
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/borrow-requests`,
+        { bookId: book.id },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      setBorrowMessage('Request sent. A librarian will review it.');
+    } catch (requestError) {
+      setBorrowFailed(true);
+      setBorrowMessage(requestError.response?.data?.message || 'We could not send your request. Please try again.');
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,6 +111,14 @@ function BookDetail() {
               <button type="button" className="detail-cta" onClick={() => addBook(book)}>
                 Add to reading list
               </button>
+            )}
+            <button type="button" className="detail-cta" onClick={requestBorrow}>
+              Request to borrow
+            </button>
+            {borrowMessage && (
+              <p role={borrowFailed ? 'alert' : 'status'} style={{ color: borrowFailed ? 'var(--orange)' : 'var(--green)', fontSize: '13px' }}>
+                {borrowMessage}
+              </p>
             )}
             <Link className="detail-cta" to="/">Explore more books <span aria-hidden="true">→</span></Link>
           </div>
