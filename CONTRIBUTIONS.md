@@ -2,11 +2,13 @@
 
 ## Team
 
-This capstone was completed **solo** by **Ibrahim Warsame** (GitHub: [`ibrahim-warsame`](https://github.com/ibrahim-warsame)). There were no human teammates, so there is no peer-review history from other people in this repository, and none is implied. Every commit is under Ibrahim's account.
+I completed this capstone **solo** (Ibrahim Warsame, GitHub: [`ibrahim-warsame`](https://github.com/ibrahim-warsame)). There were no human teammates, so there is no peer-review history from other people in this repository, and none is implied. Every commit is under my account.
 
 ## How the work was done
 
-Ibrahim owned the project end to end: choosing the scope, deciding what to build, setting up the database and hosting accounts, running and checking the application, and submitting the assignment.
+I owned the project end to end: choosing the scope, deciding what to build, setting up the database and hosting accounts, running and checking the application, and submitting the assignment.
+
+Two bugs fixed along the way:
 
 - The first bookings implementation returned the whole user record, including the password hash. It now returns only `id`, `email` and `role`.
 - Approving a borrow request left `dueDate` empty, so a late fine could never be calculated. Approval now sets a 14-day due date and takes a copy out of stock, and a return puts it back (covered by unit tests).
@@ -24,7 +26,7 @@ Ibrahim owned the project end to end: choosing the scope, deciding what to build
 
 ## Git history
 
-Week 6 work was developed on a feature branch and merged through a pull request ([#1](https://github.com/ibrahim-warsame/library-management-system/pull/1)). Because the project was solo, that pull request was opened and merged by the same person and had no independent reviewer.
+Week 6 work was developed on feature branches and merged through pull requests: [#1](https://github.com/ibrahim-warsame/library-management-system/pull/1) (features, tests, deployment), [#2](https://github.com/ibrahim-warsame/library-management-system/pull/2) (this file) and [#3](https://github.com/ibrahim-warsame/library-management-system/pull/3) (cleanup). Because the project was solo, they were opened and merged from my account with no independent reviewer.
 
 ## Peer evaluation
 
