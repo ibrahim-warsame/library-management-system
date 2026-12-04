@@ -68,16 +68,16 @@ curl -X POST https://library-management-api-seven.vercel.app/auth/login \
 
 Open the web app, log in, add a book to the reading list, request to borrow it, then log in as the librarian and approve it on `/admin`.
 
-## Issues we hit and how they were resolved
+## Issues hit and how they were resolved
 
 **1. The original database no longer existed.**
-The Supabase project from earlier weeks had been paused or removed, and every query failed with `tenant/user ... not found`. We created a fresh Neon Postgres database, pointed `DATABASE_URL` at it and re-applied the migrations and seed from scratch, which also proved the migrations work on an empty database.
+The Supabase project from earlier weeks had been paused or removed, and every query failed with `tenant/user ... not found`. I created a fresh Neon Postgres database, pointed `DATABASE_URL` at it and re-applied the migrations and seed from scratch, which also proved the migrations work on an empty database.
 
 **2. `prisma migrate dev` could not generate the Week 5 migration.**
-The schema engine errored without a reachable database. We generated the SQL offline with `prisma migrate diff --from-empty --to-schema-datamodel --script`, kept only the Week 5 statements (two enums, three tables, indexes, foreign keys) and committed that as a migration. `prisma migrate deploy` later applied it cleanly on Neon.
+The schema engine errored without a reachable database. I generated the SQL offline with `prisma migrate diff --from-empty --to-schema-datamodel --script`, kept only the Week 5 statements (two enums, three tables, indexes, foreign keys) and committed that as a migration. `prisma migrate deploy` later applied it cleanly on Neon.
 
 **3. Vercel returned 500 `FUNCTION_INVOCATION_FAILED` with `ERR_REQUIRE_ESM`.**
-Nest 12 is ESM-only, but `@nestjs/throttler` and the Passport packages are CommonJS and `require()` it. This works on a local Node, but Vercel's Node wrapper does not support `require()` of an ES module, so the function crashed at start-up. Pinning Node with `"engines": {"node": "24.x"}` did not change the result. The fix was to bundle the compiled app into one ESM file with esbuild ([`api/scripts/bundle.mjs`](api/scripts/bundle.mjs)), so nothing is `require()`d at run time. We checked the bundle locally (register validation returns 400, an unauthenticated write returns 401) before redeploying.
+Nest 12 is ESM-only, but `@nestjs/throttler` and the Passport packages are CommonJS and `require()` it. This works on a local Node, but Vercel's Node wrapper does not support `require()` of an ES module, so the function crashed at start-up. Pinning Node with `"engines": {"node": "24.x"}` did not change the result. The fix was to bundle the compiled app into one ESM file with esbuild ([`api/scripts/bundle.mjs`](api/scripts/bundle.mjs)), so nothing is `require()`d at run time. I checked the bundle locally (register validation returns 400, an unauthenticated write returns 401) before redeploying.
 
 **4. Native and generated code cannot be bundled.**
 `bcrypt` is a native addon and Prisma ships a query-engine binary, so both are kept external and listed in `functions.includeFiles` so Vercel packages them. The Prisma generator also needs `binaryTargets = ["native", "rhel-openssl-3.0.x"]` so the Linux engine Vercel runs on is generated.
@@ -86,7 +86,7 @@ Nest 12 is ESM-only, but `@nestjs/throttler` and the Passport packages are Commo
 Reloading `/login` failed because only `index.html` exists. The rewrite in `client/vercel.json` fixes it.
 
 **6. The client called `localhost` in production.**
-`client/.env` contains `VITE_API_URL=http://localhost:3000`. Setting `VITE_API_URL` in the Vercel project overrides it at build time; we confirmed the built bundle contains the live API URL and no `localhost:3000`.
+`client/.env` contains `VITE_API_URL=http://localhost:3000`. Setting `VITE_API_URL` in the Vercel project overrides it at build time; I confirmed the built bundle contains the live API URL and no `localhost:3000`.
 
 **7. A reviewed code path leaked more than it should.**
 The first bookings implementation returned the whole user row, including the password hash. It now selects only `id`, `email` and `role`.

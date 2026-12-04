@@ -113,7 +113,7 @@ The e2e test runs the real Nest app over HTTP with Prisma replaced by mock funct
 
 ## Deployment
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the exact steps and the problems we hit and solved. Contributions are in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the exact steps and the problems solved along the way. Contributions are in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
 ## Known limitations
 
