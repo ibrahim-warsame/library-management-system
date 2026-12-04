@@ -1,4 +1,3 @@
-// Single source of truth for the data layer.
 // After editing, run: npx prisma migrate dev
 
 generator client {

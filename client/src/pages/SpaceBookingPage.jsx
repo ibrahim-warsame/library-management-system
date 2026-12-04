@@ -62,12 +62,7 @@ function SpaceBookingPage() {
       setStartTime('');
       setEndTime('');
     } catch (requestError) {
-      if (requestError.response?.status === 404) {
-        // The bookings endpoint is added with the backend booking work, so be honest until then.
-        setError('Space booking is not available on the server yet.');
-      } else {
-        setError(requestError.response?.data?.message || 'Unable to submit your booking.');
-      }
+      setError(requestError.response?.data?.message || 'Unable to submit your booking.');
     }
   }
 

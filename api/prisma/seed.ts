@@ -1,5 +1,4 @@
-// api/prisma/seed.ts
-// Inserts 5 genres and 16 books. Run with: npx prisma db seed
+// Run with: npx prisma db seed
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
