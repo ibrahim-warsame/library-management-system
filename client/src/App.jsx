@@ -1,0 +1,14 @@
+import { Route, Routes } from 'react-router-dom';
+import HomePage from './pages/HomePage.jsx';
+import BookDetail from './pages/BookDetail.jsx';
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/books/:id" element={<BookDetail />} />
+    </Routes>
+  );
+}
+
+export default App;

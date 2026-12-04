@@ -2,6 +2,23 @@
 
 A NestJS + Prisma + PostgreSQL API for a library's book catalog.
 
+## Week 3 Deliverables: React Frontend - Book Catalog, Search & Display
+
+React (Vite) client in `client/`, talking to the NestJS API. Run it with `cd client && npm install && npm run dev` (API must be running on the URL in `client/.env`).
+
+| File | What it contains |
+|---|---|
+| [`client/src/main.jsx`](client/src/main.jsx) | Wraps `<App />` in `<BrowserRouter>` |
+| [`client/src/App.jsx`](client/src/App.jsx) | Routes for `/` (HomePage) and `/books/:id` (BookDetail) |
+| [`client/src/pages/HomePage.jsx`](client/src/pages/HomePage.jsx) | Renders `BookGrid`, `SearchBar` and a genre filter together, holding the shared filter state (search, genreId, sort) |
+| [`client/src/components/BookGrid.jsx`](client/src/components/BookGrid.jsx) | Fetches `GET /books` with `genreId`/`search` query params; handles loading (skeleton), error and empty states |
+| [`client/src/components/BookCard.jsx`](client/src/components/BookCard.jsx) | Renders one book; used with `key={book.id}` when mapped |
+| [`client/src/components/SearchBar.jsx`](client/src/components/SearchBar.jsx) | Debounces input (`setTimeout` + cleanup) before calling its `onSearch` prop |
+| [`client/src/pages/BookDetail.jsx`](client/src/pages/BookDetail.jsx) | Reads `id` from `useParams()` and fetches `GET /books/:id` |
+| [`client/.env`](client/.env) | `VITE_API_URL` pointing at the NestJS backend (`http://localhost:3000`) |
+
+Core: responsive book grid, detail page, working genre filter, debounced search, loading/error/empty states. Stretch: sort control (title/author) and skeleton-loading UI.
+
 ## Week 2 Deliverables: Book API, Auth & Authorization
 
 All Week 2 code is in `api/src/` and `docs/`:
