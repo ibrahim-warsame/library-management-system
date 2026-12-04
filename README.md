@@ -2,6 +2,19 @@
 
 A NestJS + Prisma + PostgreSQL API for a library's book catalog.
 
+## Week 4 Deliverables: State Management - Reading List, Auth Flow & Space Booking Form
+
+| File | What it contains |
+|---|---|
+| [`client/src/context/ReadingListContext.jsx`](client/src/context/ReadingListContext.jsx) | `useReducer` handling `ADD_BOOK` / `REMOVE_BOOK` / `CLEAR_LIST`; persisted to and restored from `localStorage` |
+| [`client/src/App.jsx`](client/src/App.jsx) | Wraps all routes in `<ReadingListProvider>`; adds `/login`, `/register` and a protected `/space-booking` route |
+| [`client/src/pages/LoginPage.jsx`](client/src/pages/LoginPage.jsx), [`RegisterPage.jsx`](client/src/pages/RegisterPage.jsx) | Controlled forms posting to `/auth/login` and `/auth/register`; login stores the returned JWT in `localStorage` |
+| [`client/src/components/ProtectedRoute.jsx`](client/src/components/ProtectedRoute.jsx) | Redirects to `/login` when no token is present; otherwise renders its children |
+| [`client/src/pages/SpaceBookingPage.jsx`](client/src/pages/SpaceBookingPage.jsx) | Controlled form with a space dropdown and date / start time / end time inputs (the server endpoint arrives with the backend booking work) |
+| [`client/src/components/Navbar.jsx`](client/src/components/Navbar.jsx) | Shows the current reading list count from `ReadingListContext` |
+
+Books are added to / removed from the reading list with the button on the book detail page. Stretch: on login, the guest's reading list is merged into an account-specific `localStorage` entry.
+
 ## Week 3 Deliverables: React Frontend - Book Catalog, Search & Display
 
 React (Vite) client in `client/`, talking to the NestJS API. Run it with `cd client && npm install && npm run dev` (API must be running on the URL in `client/.env`).

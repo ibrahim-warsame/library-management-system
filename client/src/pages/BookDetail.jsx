@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useParams } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 function BookDetail() {
   const { id } = useParams();
+  const { readingList, addBook, removeBook } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -78,6 +80,15 @@ function BookDetail() {
               <div><dt>ISBN</dt><dd>{book.isbn}</dd></div>
               <div><dt>Availability</dt><dd>{book.availableCopies} of {book.totalCopies} copies</dd></div>
             </dl>
+            {readingList.some((item) => item.id === book.id) ? (
+              <button type="button" className="detail-cta" onClick={() => removeBook(book.id)}>
+                Remove from reading list
+              </button>
+            ) : (
+              <button type="button" className="detail-cta" onClick={() => addBook(book)}>
+                Add to reading list
+              </button>
+            )}
             <Link className="detail-cta" to="/">Explore more books <span aria-hidden="true">→</span></Link>
           </div>
         </article>
