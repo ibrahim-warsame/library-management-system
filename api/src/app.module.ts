@@ -7,6 +7,7 @@ import { BookingsModule } from './bookings/bookings.module.js';
 import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module.js';
 import { GenresModule } from './genres/genres.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SpacesModule } from './spaces/spaces.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -18,6 +19,7 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     BorrowRequestsModule,
     BookingsModule,
+    SpacesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
