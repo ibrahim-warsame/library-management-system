@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 
@@ -7,8 +7,32 @@ function SpaceBookingPage() {
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
+  const [spaces, setSpaces] = useState([]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [loadingSpaces, setLoadingSpaces] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadSpaces() {
+      try {
+        const response = await axios.get(`${import.meta.env.VITE_API_URL}/spaces`, {
+          signal: controller.signal,
+        });
+        setSpaces(Array.isArray(response.data) ? response.data : []);
+      } catch (requestError) {
+        if (requestError.code !== 'ERR_CANCELED') {
+          setError('Unable to load bookable spaces.');
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoadingSpaces(false);
+      }
+    }
+
+    loadSpaces();
+    return () => controller.abort();
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -24,10 +48,19 @@ function SpaceBookingPage() {
       const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
       await axios.post(
         `${import.meta.env.VITE_API_URL}/bookings`,
-        { space, date, startTime, endTime },
+        {
+          spaceId: Number(space),
+          date: new Date(`${date}T00:00:00`).toISOString(),
+          startTime: new Date(`${date}T${startTime}:00`).toISOString(),
+          endTime: new Date(`${date}T${endTime}:00`).toISOString(),
+        },
         token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
       );
       setSuccess('Your space has been booked.');
+      setSpace('');
+      setDate('');
+      setStartTime('');
+      setEndTime('');
     } catch (requestError) {
       if (requestError.response?.status === 404) {
         // The bookings endpoint is added with the backend booking work, so be honest until then.
@@ -62,11 +95,14 @@ function SpaceBookingPage() {
               required
               style={{ padding: '12px', border: '1px solid var(--line)', background: '#fff', color: 'var(--ink)' }}
             >
-              <option value="">Select a space</option>
-              <option value="reading-room">Reading Room</option>
-              <option value="quiet-study">Quiet Study</option>
-              <option value="group-room">Group Room</option>
-              <option value="computer-area">Computer Area</option>
+              <option value="">
+                {loadingSpaces ? 'Loading spaces...' : 'Select a space'}
+              </option>
+              {spaces.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}{item.capacity ? ` (capacity ${item.capacity})` : ''}
+                </option>
+              ))}
             </select>
           </label>
 
