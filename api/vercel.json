@@ -1,9 +1,9 @@
 {
   "installCommand": "npm install",
-  "buildCommand": "npx prisma generate && npm run build",
+  "buildCommand": "npx prisma generate && npm run build && node scripts/bundle.mjs",
   "functions": {
     "api/index.js": {
-      "includeFiles": "dist/**",
+      "includeFiles": "{dist/**,node_modules/bcrypt/**,node_modules/node-gyp-build/**,node_modules/.prisma/**,node_modules/@prisma/client/**}",
       "maxDuration": 30
     }
   },
